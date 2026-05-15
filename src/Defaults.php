@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth;
+namespace Vendidit\AuthServer;
 
 /**
  * Static default values mirroring auth-server defaults.

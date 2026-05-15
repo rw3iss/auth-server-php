@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth;
+namespace Vendidit\AuthServer;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use Vendidit\Auth\Contracts\Clock;
-use Vendidit\Auth\Contracts\RevocationCache;
-use Vendidit\Auth\Contracts\SessionStore;
-use Vendidit\Auth\Contracts\TokenValidator;
-use Vendidit\Auth\Contracts\Transport;
-use Vendidit\Auth\Cache\NullRevocationCache;
-use Vendidit\Auth\Domain\AuthResponse;
-use Vendidit\Auth\Domain\Principal;
-use Vendidit\Auth\Domain\TokenPair;
-use Vendidit\Auth\Domain\UserPrincipal;
-use Vendidit\Auth\Exceptions\OfflineModeException;
-use Vendidit\Auth\Exceptions\TokenExpiredException;
-use Vendidit\Auth\Exceptions\UnauthorizedException;
-use Vendidit\Auth\Exceptions\VenAuthException;
-use Vendidit\Auth\Sessions\InMemorySessionStore;
-use Vendidit\Auth\Tokens\JwtValidator;
-use Vendidit\Auth\Tokens\SystemClock;
+use Vendidit\AuthServer\Contracts\Clock;
+use Vendidit\AuthServer\Contracts\RevocationCache;
+use Vendidit\AuthServer\Contracts\SessionStore;
+use Vendidit\AuthServer\Contracts\TokenValidator;
+use Vendidit\AuthServer\Contracts\Transport;
+use Vendidit\AuthServer\Cache\NullRevocationCache;
+use Vendidit\AuthServer\Domain\AuthResponse;
+use Vendidit\AuthServer\Domain\Principal;
+use Vendidit\AuthServer\Domain\TokenPair;
+use Vendidit\AuthServer\Domain\UserPrincipal;
+use Vendidit\AuthServer\Exceptions\OfflineModeException;
+use Vendidit\AuthServer\Exceptions\TokenExpiredException;
+use Vendidit\AuthServer\Exceptions\UnauthorizedException;
+use Vendidit\AuthServer\Exceptions\VenAuthException;
+use Vendidit\AuthServer\Sessions\InMemorySessionStore;
+use Vendidit\AuthServer\Tokens\JwtValidator;
+use Vendidit\AuthServer\Tokens\SystemClock;
 
 /**
  * Public facade for the auth-php package.
@@ -179,7 +179,7 @@ final class AuthClient
 
         try {
             $raw = $this->transport->request('POST', '/auth/login', $body);
-        } catch (\Vendidit\Auth\Exceptions\TwoFactorRequiredException $e) {
+        } catch (\Vendidit\AuthServer\Exceptions\TwoFactorRequiredException $e) {
             // Bubble as a normal response so callers can prompt the user.
             // Server returned 401 with requires_2fa:true. We synthesize the
             // response from the exception's parsed body details.

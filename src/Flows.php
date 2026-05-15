@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth;
+namespace Vendidit\AuthServer;
 
-use Vendidit\Auth\Domain\AuthResponse;
-use Vendidit\Auth\Exceptions\UnauthorizedException;
+use Vendidit\AuthServer\Domain\AuthResponse;
+use Vendidit\AuthServer\Exceptions\UnauthorizedException;
 
 /**
  * Aggregator of HTTP flows that don't belong on the AuthClient main

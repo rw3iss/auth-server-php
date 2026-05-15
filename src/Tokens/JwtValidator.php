@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Tokens;
+namespace Vendidit\AuthServer\Tokens;
 
 use Firebase\JWT\BeforeValidException;
 use Firebase\JWT\ExpiredException;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Firebase\JWT\SignatureInvalidException;
-use Vendidit\Auth\Contracts\RevocationCache;
-use Vendidit\Auth\Contracts\TokenValidator;
-use Vendidit\Auth\Defaults;
-use Vendidit\Auth\Domain\Principal;
-use Vendidit\Auth\Domain\ServicePrincipal;
-use Vendidit\Auth\Domain\UserPrincipal;
-use Vendidit\Auth\Exceptions\TokenExpiredException;
-use Vendidit\Auth\Exceptions\TokenInvalidException;
-use Vendidit\Auth\Exceptions\TokenRevokedException;
+use Vendidit\AuthServer\Contracts\RevocationCache;
+use Vendidit\AuthServer\Contracts\TokenValidator;
+use Vendidit\AuthServer\Defaults;
+use Vendidit\AuthServer\Domain\Principal;
+use Vendidit\AuthServer\Domain\ServicePrincipal;
+use Vendidit\AuthServer\Domain\UserPrincipal;
+use Vendidit\AuthServer\Exceptions\TokenExpiredException;
+use Vendidit\AuthServer\Exceptions\TokenInvalidException;
+use Vendidit\AuthServer\Exceptions\TokenRevokedException;
 
 /**
  * Local HS256 access-token validator.

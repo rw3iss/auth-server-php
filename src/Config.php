@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth;
+namespace Vendidit\AuthServer;
 
 /**
  * Typed, immutable configuration for AuthClient.

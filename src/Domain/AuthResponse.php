@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Domain;
+namespace Vendidit\AuthServer\Domain;
 
 /**
  * Response from /auth/login, /auth/register, /auth/refresh,

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Tokens;
+namespace Vendidit\AuthServer\Tokens;
 
-use Vendidit\Auth\Contracts\Clock;
+use Vendidit\AuthServer\Contracts\Clock;
 
 /** Test clock — set the "now" value explicitly. */
 final class FixedClock implements Clock

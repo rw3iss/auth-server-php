@@ -28,10 +28,10 @@
         "ext-redis": "Required for the bundled PhpRedisCache adapter."
     },
     "autoload": {
-        "psr-4": { "Vendidit\\Auth\\": "src/" }
+        "psr-4": { "Vendidit\\AuthServer\\": "src/" }
     },
     "autoload-dev": {
-        "psr-4": { "Vendidit\\Auth\\Tests\\": "tests/" }
+        "psr-4": { "Vendidit\\AuthServer\\Tests\\": "tests/" }
     },
     "minimum-stability": "stable",
     "prefer-stable": true,

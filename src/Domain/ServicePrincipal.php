@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Domain;
+namespace Vendidit\AuthServer\Domain;
 
 /**
  * A service-shaped Principal. Issued via the OAuth2 client_credentials

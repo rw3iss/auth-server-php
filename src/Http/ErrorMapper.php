@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Http;
+namespace Vendidit\AuthServer\Http;
 
-use Vendidit\Auth\Exceptions\ConflictException;
-use Vendidit\Auth\Exceptions\ForbiddenException;
-use Vendidit\Auth\Exceptions\InvalidCredentialsException;
-use Vendidit\Auth\Exceptions\NotFoundException;
-use Vendidit\Auth\Exceptions\RateLimitedException;
-use Vendidit\Auth\Exceptions\ServerException;
-use Vendidit\Auth\Exceptions\TokenExpiredException;
-use Vendidit\Auth\Exceptions\TokenInvalidException;
-use Vendidit\Auth\Exceptions\TokenRevokedException;
-use Vendidit\Auth\Exceptions\TwoFactorRequiredException;
-use Vendidit\Auth\Exceptions\UnauthorizedException;
-use Vendidit\Auth\Exceptions\ValidationException;
-use Vendidit\Auth\Exceptions\VenAuthException;
+use Vendidit\AuthServer\Exceptions\ConflictException;
+use Vendidit\AuthServer\Exceptions\ForbiddenException;
+use Vendidit\AuthServer\Exceptions\InvalidCredentialsException;
+use Vendidit\AuthServer\Exceptions\NotFoundException;
+use Vendidit\AuthServer\Exceptions\RateLimitedException;
+use Vendidit\AuthServer\Exceptions\ServerException;
+use Vendidit\AuthServer\Exceptions\TokenExpiredException;
+use Vendidit\AuthServer\Exceptions\TokenInvalidException;
+use Vendidit\AuthServer\Exceptions\TokenRevokedException;
+use Vendidit\AuthServer\Exceptions\TwoFactorRequiredException;
+use Vendidit\AuthServer\Exceptions\UnauthorizedException;
+use Vendidit\AuthServer\Exceptions\ValidationException;
+use Vendidit\AuthServer\Exceptions\VenAuthException;
 
 /**
  * Map (HTTP status, error envelope) → typed exception subclass.

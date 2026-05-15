@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Http;
+namespace Vendidit\AuthServer\Http;
 
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -10,10 +10,10 @@ use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use Vendidit\Auth\Config;
-use Vendidit\Auth\Contracts\Transport;
-use Vendidit\Auth\Exceptions\NetworkException;
-use Vendidit\Auth\Exceptions\TwoFactorRequiredException;
+use Vendidit\AuthServer\Config;
+use Vendidit\AuthServer\Contracts\Transport;
+use Vendidit\AuthServer\Exceptions\NetworkException;
+use Vendidit\AuthServer\Exceptions\TwoFactorRequiredException;
 
 /**
  * Default Transport implementation. PSR-18 client + PSR-17 factories.

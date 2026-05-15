@@ -27,8 +27,8 @@ AUTH_APP_CODE=your-app-code
 ```php
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
-use Vendidit\Auth\{AuthClient, Config};
-use Vendidit\Auth\Http\HttpTransport;
+use Vendidit\AuthServer\{AuthClient, Config};
+use Vendidit\AuthServer\Http\HttpTransport;
 
 $config = new Config(
     baseUrl:        getenv('AUTH_SERVER_URL'),
@@ -84,7 +84,7 @@ $accessToken = $resp->tokens->accessToken;
 <details>
 <summary>Advanced configuration</summary>
 
-`Vendidit\Auth\Config` is named-arg constructed. Every option:
+`Vendidit\AuthServer\Config` is named-arg constructed. Every option:
 
 | Field | Default | Purpose |
 |---|---|---|
@@ -115,7 +115,7 @@ Set `jwtAccessSecretPrevious` to the OLD secret when rolling in a new one. The v
 
 ### Custom HTTP client
 
-`Vendidit\Auth\Contracts\Transport` is the port. The default is `HttpTransport` (PSR-18). For tests, use `Vendidit\Auth\Http\InMemoryTransport`:
+`Vendidit\AuthServer\Contracts\Transport` is the port. The default is `HttpTransport` (PSR-18). For tests, use `Vendidit\AuthServer\Http\InMemoryTransport`:
 
 ```php
 $transport = new InMemoryTransport();
@@ -125,7 +125,7 @@ $transport->onError('POST', '/auth/login', new InvalidCredentialsException());
 
 ### Custom revocation cache
 
-`Vendidit\Auth\Contracts\RevocationCache` is the hot-path port. Three shipped impls:
+`Vendidit\AuthServer\Contracts\RevocationCache` is the hot-path port. Three shipped impls:
 
 - `NullRevocationCache` — disables the gate (relies on signature + exp only).
 - `InMemoryRevocationCache` — single-process tests.
@@ -135,7 +135,7 @@ For Redis specifically, wrap your Predis instance via a PSR-16 adapter (e.g. `sy
 
 ### Session storage
 
-`Vendidit\Auth\Contracts\SessionStore` is the per-request storage port. Shipped: `InMemorySessionStore` (default). Custom impls plug in cookie- or PHP-session-backed storage; the Laravel adapter provides one wired to Laravel's cookie jar.
+`Vendidit\AuthServer\Contracts\SessionStore` is the per-request storage port. Shipped: `InMemorySessionStore` (default). Custom impls plug in cookie- or PHP-session-backed storage; the Laravel adapter provides one wired to Laravel's cookie jar.
 
 </details>
 
@@ -164,7 +164,7 @@ When `authenticatedRequest()` sees a 401 it attempts one refresh under the curre
 
 ### Error envelope
 
-Auth-server returns `{code, message, details?, request_id?}` for errors. `Vendidit\Auth\Http\ErrorMapper` translates (status, code) → typed exception. The message is for engineers; do not display verbatim to end users — use `getDetails()` for structured info.
+Auth-server returns `{code, message, details?, request_id?}` for errors. `Vendidit\AuthServer\Http\ErrorMapper` translates (status, code) → typed exception. The message is for engineers; do not display verbatim to end users — use `getDetails()` for structured info.
 
 ### PKCE for SSO
 

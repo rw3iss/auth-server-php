@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Tests\Unit;
+namespace Vendidit\AuthServer\Tests\Unit;
 
 use Firebase\JWT\JWT;
 use PHPUnit\Framework\TestCase;
-use Vendidit\Auth\Cache\InMemoryRevocationCache;
-use Vendidit\Auth\Cache\NullRevocationCache;
-use Vendidit\Auth\Defaults;
-use Vendidit\Auth\Domain\ServicePrincipal;
-use Vendidit\Auth\Domain\UserPrincipal;
-use Vendidit\Auth\Exceptions\TokenExpiredException;
-use Vendidit\Auth\Exceptions\TokenInvalidException;
-use Vendidit\Auth\Exceptions\TokenRevokedException;
-use Vendidit\Auth\Tokens\JwtValidator;
+use Vendidit\AuthServer\Cache\InMemoryRevocationCache;
+use Vendidit\AuthServer\Cache\NullRevocationCache;
+use Vendidit\AuthServer\Defaults;
+use Vendidit\AuthServer\Domain\ServicePrincipal;
+use Vendidit\AuthServer\Domain\UserPrincipal;
+use Vendidit\AuthServer\Exceptions\TokenExpiredException;
+use Vendidit\AuthServer\Exceptions\TokenInvalidException;
+use Vendidit\AuthServer\Exceptions\TokenRevokedException;
+use Vendidit\AuthServer\Tokens\JwtValidator;
 
 final class JwtValidatorTest extends TestCase
 {

@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Tests\Unit;
+namespace Vendidit\AuthServer\Tests\Unit;
 
 use Firebase\JWT\JWT;
 use PHPUnit\Framework\TestCase;
-use Vendidit\Auth\AuthClient;
-use Vendidit\Auth\Cache\NullRevocationCache;
-use Vendidit\Auth\Config;
-use Vendidit\Auth\Domain\UserPrincipal;
-use Vendidit\Auth\Exceptions\InvalidCredentialsException;
-use Vendidit\Auth\Exceptions\OfflineModeException;
-use Vendidit\Auth\Exceptions\TokenExpiredException;
-use Vendidit\Auth\Exceptions\TokenInvalidException;
-use Vendidit\Auth\Exceptions\UnauthorizedException;
-use Vendidit\Auth\Http\InMemoryTransport;
-use Vendidit\Auth\Sessions\InMemorySessionStore;
-use Vendidit\Auth\Tokens\JwtValidator;
-use Vendidit\Auth\Tokens\SystemClock;
+use Vendidit\AuthServer\AuthClient;
+use Vendidit\AuthServer\Cache\NullRevocationCache;
+use Vendidit\AuthServer\Config;
+use Vendidit\AuthServer\Domain\UserPrincipal;
+use Vendidit\AuthServer\Exceptions\InvalidCredentialsException;
+use Vendidit\AuthServer\Exceptions\OfflineModeException;
+use Vendidit\AuthServer\Exceptions\TokenExpiredException;
+use Vendidit\AuthServer\Exceptions\TokenInvalidException;
+use Vendidit\AuthServer\Exceptions\UnauthorizedException;
+use Vendidit\AuthServer\Http\InMemoryTransport;
+use Vendidit\AuthServer\Sessions\InMemorySessionStore;
+use Vendidit\AuthServer\Tokens\JwtValidator;
+use Vendidit\AuthServer\Tokens\SystemClock;
 
 final class AuthClientTest extends TestCase
 {
@@ -69,7 +69,7 @@ final class AuthClientTest extends TestCase
         $transport->on('POST', '/auth/refresh', $this->loginResponseBody(access: 'NEW_ACCESS', refresh: 'NEW_REFRESH'));
 
         $client = $this->makeClient($transport);
-        $client->session->writeTokens(new \Vendidit\Auth\Domain\TokenPair('OLD', 'OLD_REFRESH', 'Bearer', 900, '2030-01-01T00:00:00Z'));
+        $client->session->writeTokens(new \Vendidit\AuthServer\Domain\TokenPair('OLD', 'OLD_REFRESH', 'Bearer', 900, '2030-01-01T00:00:00Z'));
 
         $resp = $client->refresh();
 
@@ -90,9 +90,9 @@ final class AuthClientTest extends TestCase
     public function test_logout_clears_session_even_when_server_fails(): void
     {
         $transport = new InMemoryTransport();
-        $transport->onError('POST', '/auth/logout', new \Vendidit\Auth\Exceptions\NetworkException('boom'));
+        $transport->onError('POST', '/auth/logout', new \Vendidit\AuthServer\Exceptions\NetworkException('boom'));
         $client = $this->makeClient($transport);
-        $client->session->writeTokens(new \Vendidit\Auth\Domain\TokenPair('A', 'R', 'Bearer', 900, '2030-01-01T00:00:00Z'));
+        $client->session->writeTokens(new \Vendidit\AuthServer\Domain\TokenPair('A', 'R', 'Bearer', 900, '2030-01-01T00:00:00Z'));
 
         $client->logout();
 
@@ -108,7 +108,7 @@ final class AuthClientTest extends TestCase
         $transport->on('GET', '/protected', ['ok' => true]);
 
         $client = $this->makeClient($transport);
-        $client->session->writeTokens(new \Vendidit\Auth\Domain\TokenPair('STALE', 'GOOD_REFRESH', 'Bearer', 900, '2030-01-01T00:00:00Z'));
+        $client->session->writeTokens(new \Vendidit\AuthServer\Domain\TokenPair('STALE', 'GOOD_REFRESH', 'Bearer', 900, '2030-01-01T00:00:00Z'));
 
         $resp = $client->authenticatedRequest('GET', '/protected');
 
@@ -127,7 +127,7 @@ final class AuthClientTest extends TestCase
         $transport->onError('POST', '/auth/refresh', new InvalidCredentialsException('refresh dead'));
 
         $client = $this->makeClient($transport);
-        $client->session->writeTokens(new \Vendidit\Auth\Domain\TokenPair('A', 'R', 'Bearer', 900, '2030-01-01T00:00:00Z'));
+        $client->session->writeTokens(new \Vendidit\AuthServer\Domain\TokenPair('A', 'R', 'Bearer', 900, '2030-01-01T00:00:00Z'));
 
         $this->expectException(TokenExpiredException::class);
         $client->authenticatedRequest('GET', '/protected');
@@ -175,7 +175,7 @@ final class AuthClientTest extends TestCase
         $transport->onError(
             'POST',
             '/auth/login',
-            (new \Vendidit\Auth\Exceptions\TwoFactorRequiredException('2FA required'))
+            (new \Vendidit\AuthServer\Exceptions\TwoFactorRequiredException('2FA required'))
                 ->withServerContext(null, ['requires_2fa' => true]),
         );
         $client = $this->makeClient($transport);

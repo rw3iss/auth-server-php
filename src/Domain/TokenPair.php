@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Domain;
+namespace Vendidit\AuthServer\Domain;
 
 /**
  * The token pair returned by /auth/login, /auth/refresh, /auth/sso/exchange.

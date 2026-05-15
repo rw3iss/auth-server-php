@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Tokens;
+namespace Vendidit\AuthServer\Tokens;
 
-use Vendidit\Auth\Contracts\Clock;
+use Vendidit\AuthServer\Contracts\Clock;
 
 final class SystemClock implements Clock
 {

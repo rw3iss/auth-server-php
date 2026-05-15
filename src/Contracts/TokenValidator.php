@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Contracts;
+namespace Vendidit\AuthServer\Contracts;
 
-use Vendidit\Auth\Domain\Principal;
+use Vendidit\AuthServer\Domain\Principal;
 
 interface TokenValidator
 {

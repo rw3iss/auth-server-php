@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Exceptions;
+namespace Vendidit\AuthServer\Exceptions;
 
 /**
  * Note: LoginFlow does NOT raise this by default. The server returns 401

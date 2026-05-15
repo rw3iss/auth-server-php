@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Exceptions;
+namespace Vendidit\AuthServer\Exceptions;
 
 /**
  * Thrown when a Flow method is invoked while Config::enabled is false.

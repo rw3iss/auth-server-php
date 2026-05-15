@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Cache;
+namespace Vendidit\AuthServer\Cache;
 
-use Vendidit\Auth\Contracts\RevocationCache;
+use Vendidit\AuthServer\Contracts\RevocationCache;
 
 /**
  * In-process revocation cache for tests / single-replica dev. Not for prod.

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Cache;
+namespace Vendidit\AuthServer\Cache;
 
 use Psr\SimpleCache\CacheInterface;
-use Vendidit\Auth\Contracts\RevocationCache;
+use Vendidit\AuthServer\Contracts\RevocationCache;
 
 /**
  * Wraps any PSR-16 cache (Symfony, Laravel Cache, Predis-via-adapter, etc.)

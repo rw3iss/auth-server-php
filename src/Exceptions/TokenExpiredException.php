@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\Auth\Exceptions;
+namespace Vendidit\AuthServer\Exceptions;
 
 final class TokenExpiredException extends VenAuthException
 {
