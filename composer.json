@@ -1,0 +1,41 @@
+{
+    "name": "vendidit/auth-client-php",
+    "description": "Framework-agnostic PHP client for the Vendidit auth-server. Validates JWTs locally and proxies stateful operations.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["auth", "jwt", "vendidit", "psr-18", "sso"],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-openssl": "*",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1|^2.0",
+        "psr/log": "^2.0|^3.0",
+        "psr/simple-cache": "^2.0|^3.0",
+        "firebase/php-jwt": "^7.0",
+        "ramsey/uuid": "^4.7"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "guzzlehttp/guzzle": "^7.8",
+        "guzzlehttp/psr7": "^2.6",
+        "http-interop/http-factory-guzzle": "^1.2"
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "Concrete PSR-18 HTTP client (recommended default).",
+        "predis/predis": "Required for the bundled PredisCache adapter.",
+        "ext-redis": "Required for the bundled PhpRedisCache adapter."
+    },
+    "autoload": {
+        "psr-4": { "Vendidit\\Auth\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Vendidit\\Auth\\Tests\\": "tests/" }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}
