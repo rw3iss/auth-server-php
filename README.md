@@ -1,13 +1,13 @@
-# vendidit/auth-client-php
+# vendidit/auth-server-php
 
 Framework-agnostic PHP client for the [Vendidit auth-server][auth-server]. Validates user JWTs locally (no network hop per request), proxies stateful flows (login, refresh, SSO, 2FA, …) over HTTP, and exposes a typed `Principal` you can branch on.
 
-Use this when you need server-side PHP code (raw FPM, Slim, Symfony, CLI scripts) to authenticate against the Vendidit platform. If you're on Laravel, install [`vendidit/auth-client-laravel`](../auth-client-laravel) instead — it depends on this package and adds the Guard / middleware / Facade glue.
+Use this when you need server-side PHP code (raw FPM, Slim, Symfony, CLI scripts) to authenticate against the Vendidit platform. If you're on Laravel, install [`vendidit/auth-server-laravel`](../auth-server-laravel) instead — it depends on this package and adds the Guard / middleware / Facade glue.
 
 ## Install
 
 ```bash
-composer require vendidit/auth-client-php guzzlehttp/guzzle http-interop/http-factory-guzzle
+composer require vendidit/auth-server-php guzzlehttp/guzzle http-interop/http-factory-guzzle
 ```
 
 `guzzlehttp/guzzle` is the recommended PSR-18 client; any PSR-18 + PSR-17 combination works.

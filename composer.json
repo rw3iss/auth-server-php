@@ -1,5 +1,5 @@
 {
-    "name": "vendidit/auth-client-php",
+    "name": "vendidit/auth-server-php",
     "description": "Framework-agnostic PHP client for the Vendidit auth-server. Validates JWTs locally and proxies stateful operations.",
     "type": "library",
     "license": "MIT",
