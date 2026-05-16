@@ -16,7 +16,6 @@ final class Config
         public readonly string $apiPrefix = Defaults::API_PREFIX,
         public readonly ?string $appCode = null,
         public readonly int $httpTimeoutSeconds = Defaults::HTTP_TIMEOUT_SECONDS,
-        public readonly int $httpRetryAttempts = Defaults::HTTP_RETRY_ATTEMPTS,
 
         // JWT
         public readonly ?string $jwtAccessSecret = null,
@@ -28,7 +27,6 @@ final class Config
         // Cache / revocation
         public readonly bool $checkRevocation = true,
         public readonly bool $checkTokenVersion = true,
-        public readonly int $meCacheTtlSeconds = Defaults::ME_CACHE_TTL_SECONDS,
 
         // Session/cookie (browser-facing)
         public readonly string $sessionMode = 'bearer', // bearer|cookie
@@ -45,7 +43,6 @@ final class Config
 
         // Observability / dev
         public readonly bool $enabled = true,
-        public readonly ?string $devUserId = null,
     ) {
     }
 
@@ -59,35 +56,5 @@ final class Config
     public function endpoint(string $path): string
     {
         return $this->apiUrl() . '/' . ltrim($path, '/');
-    }
-
-    public function withAppCode(?string $appCode): self
-    {
-        return new self(
-            baseUrl: $this->baseUrl,
-            apiPrefix: $this->apiPrefix,
-            appCode: $appCode,
-            httpTimeoutSeconds: $this->httpTimeoutSeconds,
-            httpRetryAttempts: $this->httpRetryAttempts,
-            jwtAccessSecret: $this->jwtAccessSecret,
-            jwtAccessSecretPrevious: $this->jwtAccessSecretPrevious,
-            jwtIssuer: $this->jwtIssuer,
-            jwtAudience: $this->jwtAudience,
-            jwtLeewaySeconds: $this->jwtLeewaySeconds,
-            checkRevocation: $this->checkRevocation,
-            checkTokenVersion: $this->checkTokenVersion,
-            meCacheTtlSeconds: $this->meCacheTtlSeconds,
-            sessionMode: $this->sessionMode,
-            cookieName: $this->cookieName,
-            cookieDomain: $this->cookieDomain,
-            cookieSecure: $this->cookieSecure,
-            cookieSameSite: $this->cookieSameSite,
-            csrfHeaderName: $this->csrfHeaderName,
-            refreshLockTtlSeconds: $this->refreshLockTtlSeconds,
-            ssoCallbackUrl: $this->ssoCallbackUrl,
-            ssoPkceEnabled: $this->ssoPkceEnabled,
-            enabled: $this->enabled,
-            devUserId: $this->devUserId,
-        );
     }
 }

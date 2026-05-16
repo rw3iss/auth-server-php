@@ -14,7 +14,6 @@ use Vendidit\AuthServer\Contracts\Transport;
 use Vendidit\AuthServer\Cache\NullRevocationCache;
 use Vendidit\AuthServer\Domain\AuthResponse;
 use Vendidit\AuthServer\Domain\Principal;
-use Vendidit\AuthServer\Domain\TokenPair;
 use Vendidit\AuthServer\Domain\UserPrincipal;
 use Vendidit\AuthServer\Exceptions\OfflineModeException;
 use Vendidit\AuthServer\Exceptions\TokenExpiredException;
@@ -376,15 +375,6 @@ final class AuthClient
     {
         $p = $this->currentPrincipal;
         return $p instanceof UserPrincipal ? $p : null;
-    }
-
-    /* ------------------------------------------------------------------
-     * Token pair management for callers that don't use SessionStore
-     * ------------------------------------------------------------------ */
-
-    public function rememberTokens(TokenPair $tokens): void
-    {
-        $this->session->writeTokens($tokens);
     }
 
     /* ------------------------------------------------------------------
