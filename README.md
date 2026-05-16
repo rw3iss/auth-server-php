@@ -1,6 +1,6 @@
 # vendidit/auth-server-php
 
-Framework-agnostic PHP client for the [Vendidit auth-server][auth-server]. Validates user JWTs locally (no network hop per request), proxies stateful flows (login, refresh, SSO, 2FA, …) over HTTP, and exposes a typed `Principal` you can branch on.
+Framework-agnostic PHP client for the [Vendidit auth-server][auth-server]. Validates user / service JWTs locally (no network hop per request), proxies stateful flows (login, refresh, SSO, 2FA, …) over HTTP, and exposes a typed `Principal` you can branch on.
 
 Use this when you need server-side PHP code (raw FPM, Slim, Symfony, CLI scripts) to authenticate against the Vendidit platform. If you're on Laravel, install [`vendidit/auth-server-laravel`](../auth-server-laravel) instead — it depends on this package and adds the Guard / middleware / Facade glue.
 
@@ -14,7 +14,7 @@ composer require vendidit/auth-server-php guzzlehttp/guzzle http-interop/http-fa
 
 ## Configure
 
-Two env vars are mandatory:
+Three values are mandatory:
 
 ```env
 AUTH_SERVER_URL=https://auth.vendidit.com
@@ -31,8 +31,8 @@ use Vendidit\AuthServer\{AuthClient, Config};
 use Vendidit\AuthServer\Http\HttpTransport;
 
 $config = new Config(
-    baseUrl:        getenv('AUTH_SERVER_URL'),
-    appCode:        getenv('AUTH_APP_CODE'),
+    baseUrl:         getenv('AUTH_SERVER_URL'),
+    appCode:         getenv('AUTH_APP_CODE'),
     jwtAccessSecret: getenv('JWT_ACCESS_SECRET'),
 );
 
@@ -62,27 +62,68 @@ if ($resp->requiresTwoFactor) {
 $accessToken = $resp->tokens->accessToken;
 ```
 
-## Public surface (quick reference)
+For the extended endpoint surface (password reset, SSO, 2FA, sessions, admin, m2m), use `$client->flows()`.
+
+<details>
+<summary><strong>Full API surface</strong></summary>
+
+### `AuthClient`
 
 | Method | Purpose |
 |---|---|
-| `validateBearer(?string)` | Strip "Bearer " and validate locally; returns `Principal\|null`. |
-| `validateToken(string)` | Validate a raw JWT; throws on expired/invalid/revoked. |
-| `login(email, password, opts)` | POST /auth/login. Returns `AuthResponse`. |
-| `refresh(refreshToken?, opts)` | POST /auth/refresh. Family-aware rotation. |
-| `logout()` | POST /auth/logout + clear local session. |
-| `logoutAll()` | POST /auth/logout/all (bumps user token-version). |
-| `me()` | GET /auth/me. |
-| `register(payload)` | POST /auth/register. |
+| `validateBearer(?string)` | Strip `Bearer ` and validate locally; returns `Principal\|null`. |
+| `validateToken(string)` | Validate a raw JWT; throws on expired / invalid / revoked. |
+| `login(email, password, opts)` | POST `/auth/login`. Returns `AuthResponse`. |
+| `refresh(refreshToken?, opts)` | POST `/auth/refresh`. Family-aware rotation. |
+| `logout()` | POST `/auth/logout` + clear local session. |
+| `logoutAll()` | POST `/auth/logout/all` (bumps user token-version). |
+| `me()` | GET `/auth/me`. |
+| `register(payload)` | POST `/auth/register`. |
 | `authenticatedRequest(method, path, body?)` | One-shot request with 401-refresh-retry. |
-| `flows()` | Accessor for sub-flows (password reset, SSO, 2FA, sessions, admin, m2m). |
+| `isAuthenticated()` / `currentUser()` / `currentPrincipal()` | Read-state convenience. |
+| `flows()` | Accessor for the extended endpoint surface (below). |
 
-[Sub-flows under `$client->flows()`][flows] cover: `requestPasswordReset`, `completePasswordReset`, `changePassword`, `verifyEmail`, `resendVerification`, `setupTwoFactor`, `enableTwoFactor`, `disableTwoFactor`, `listSessions`, `terminateSession`, `myApps`, `myOrgs`, `startSso`, `completeSso`, `ssoProviders`, `validateTokenRemote`, `lookupUsers`, `checkEmail`, `adminSetPassword`, `impersonate`, `hardDeleteUser`, `registerPermissions`, `clientCredentialsGrant`.
+### `Flows` (under `$client->flows()`)
 
-[flows]: src/Flows.php
+| Group | Methods |
+|---|---|
+| Password | `requestPasswordReset`, `completePasswordReset`, `changePassword` |
+| Email verification | `verifyEmail`, `resendVerification` |
+| TOTP 2FA | `setupTwoFactor`, `enableTwoFactor`, `disableTwoFactor` |
+| Sessions | `listSessions`, `terminateSession` |
+| Memberships | `myApps`, `myOrgs` |
+| SSO (PKCE always-on) | `startSso`, `completeSso`, `ssoProviders` |
+| Admin | `validateTokenRemote`, `lookupUsers`, `checkEmail`, `adminSetPassword`, `impersonate`, `hardDeleteUser`, `registerPermissions` |
+| M2M | `clientCredentialsGrant` |
+
+Every method maps to one row in `auth-server/internal/api/routes/routes.go`. The class is the mirror-image of TS's `Flows` in [`@vendidit/auth-server-ts`](../auth-server-ts).
+
+### Typed exception hierarchy
+
+Every non-2xx response maps to a subclass of `VenAuthException` via `ErrorMapper`. All subclasses carry `serverCode` + `details` from the server envelope.
+
+```
+VenAuthException                 (abstract base)
+├─ TokenInvalidException         401 · TOKEN_INVALID
+├─ TokenExpiredException         401 · TOKEN_EXPIRED
+├─ TokenRevokedException         401 · TOKEN_REVOKED
+├─ InvalidCredentialsException   401 · INVALID_CREDENTIALS
+├─ TwoFactorRequiredException    401 · REQUIRES_2FA
+├─ UnauthorizedException         401 · (catch-all)
+├─ ForbiddenException            403
+├─ NotFoundException             404
+├─ ConflictException             409
+├─ ValidationException           400
+├─ RateLimitedException          429   (carries retryAfterSeconds, scope)
+├─ ServerException               5xx
+├─ NetworkException              transport failure
+└─ OfflineModeException          Config::enabled === false
+```
+
+</details>
 
 <details>
-<summary>Advanced configuration</summary>
+<summary><strong>Advanced configuration</strong></summary>
 
 `Vendidit\AuthServer\Config` is named-arg constructed. Every option:
 
@@ -137,17 +178,40 @@ For Redis specifically, wrap your Predis instance via a PSR-16 adapter (e.g. `sy
 
 `Vendidit\AuthServer\Contracts\SessionStore` is the per-request storage port. Shipped: `InMemorySessionStore` (default). Custom impls plug in cookie- or PHP-session-backed storage; the Laravel adapter provides one wired to Laravel's cookie jar.
 
+### Service principals + m2m
+
+`Flows::clientCredentialsGrant($clientId, $clientSecret, $scopes)` exchanges m2m credentials for a service-principal access token (`token_type: "service"`). The `JwtValidator` validates incoming service tokens identically — the returned principal is a `ServicePrincipal` with `clientId` + `scopes`.
+
 </details>
 
 <details>
-<summary>Architecture &amp; internals</summary>
+<summary><strong>Architecture &amp; internals</strong></summary>
+
+### Directory layout
+
+```
+src/
+├── AuthClient.php          Façade
+├── Flows.php               Extended endpoint surface
+├── Config.php              Typed options
+├── Defaults.php            Static defaults
+├── Contracts/              Port interfaces (Transport, RevocationCache, ...)
+├── Domain/                 Principals + DTOs
+├── Http/                   HttpTransport (PSR-18), InMemoryTransport, ErrorMapper
+├── Tokens/                 JwtValidator, SystemClock, FixedClock
+├── Cache/                  NullRevocationCache, InMemoryRevocationCache, Psr16
+├── Sessions/               InMemorySessionStore
+└── Exceptions/             VenAuthException hierarchy (15 classes)
+```
+
+The same layout mirrors [`@vendidit/auth-server-ts`](../auth-server-ts) — the two cores can be operated as "the same library in two languages." TS uses kebab-case folders for idiomatic conformity; the conceptual class names are identical.
 
 ### JWT validation pipeline
 
 ```
 extract Bearer  ─► JwtValidator
                    ├─ firebase/php-jwt HS256 decode
-                   │   on signature-mismatch + previous-slot set → retry once with previous
+                   │   on signature-mismatch + previous-slot set → retry once
                    ├─ assert audience (== JWT_AUDIENCE)
                    ├─ assert issuer (== JWT_ISSUER)
                    ├─ reject token_type == 'refresh'
@@ -160,7 +224,7 @@ Cache lookups fail-open: a Redis outage logs the error and lets the token throug
 
 ### Refresh flow
 
-When `authenticatedRequest()` sees a 401 it attempts one refresh under the current refresh token (read from `SessionStore`). On success it retries the original call with the new access token. On refresh failure the local session is cleared and the original 401 is re-thrown. This mirrors the TS reference's `autoRetryOn401` path.
+When `authenticatedRequest()` sees a 401 it attempts one refresh under the current refresh token (read from `SessionStore`). On success it retries the original call with the new access token. On refresh failure the local session is cleared and the original 401 is re-thrown.
 
 ### Error envelope
 
@@ -168,32 +232,24 @@ Auth-server returns `{code, message, details?, request_id?}` for errors. `Vendid
 
 ### PKCE for SSO
 
-`Flows::startSso()` always generates a PKCE verifier + S256 challenge, stores the verifier in the SessionStore keyed by the server-issued state, and posts the challenge to `/auth/sso/url`. The callback consumes the state atomically. This matches the auth-server's PKCE-always-on stance (AUDIT C2).
+`Flows::startSso()` always generates a PKCE verifier + S256 challenge, stores the verifier in the SessionStore keyed by the server-issued state, and posts the challenge to `/auth/sso/url`. The callback consumes the state atomically.
 
-### Endpoint mapping
+### Symmetry with the TS package
 
-Every Transport call points at a route in `auth-server/internal/api/routes/routes.go`. Currently covered:
-
-- `/auth/login`, `/auth/register`, `/auth/refresh`, `/auth/logout`, `/auth/logout/all`, `/auth/me`, `/auth/validate`
-- `/auth/password/reset-request`, `/auth/password/reset`, `/auth/password/change`
-- `/auth/verify-email`, `/auth/verify-email/resend`
-- `/auth/2fa/setup`, `/auth/2fa/enable`, `/auth/2fa/disable`
-- `/auth/sessions`, `/auth/sessions/{id}`, `/me/apps`, `/me/orgs`
-- `/auth/sso/url`, `/auth/sso/callback`, `/auth/sso/exchange`, `/auth/sso/providers`
-- `/auth/check-email`, `/auth/admin/set-password`
-- `/admin/users/lookup`, `/admin/users/{id}/impersonate`, `/admin/users/{id}/hard`
-- `/admin/permissions/register`
-- `/oauth/token` (client_credentials grant)
+[`@vendidit/auth-server-ts`](../auth-server-ts) is the mirror-image core in TypeScript. Same conceptual classes (`AuthClient`, `Flows`, `JwtValidator`, `ErrorMapper`), same exception hierarchy, same port names. Use the TS README as the language-mirror reference.
 
 </details>
 
-## Testing
+<details>
+<summary><strong>Testing the integration</strong></summary>
 
 ```bash
 composer install
 vendor/bin/phpunit
 ```
 
-Unit tests cover the validator end-to-end (signature, rotation, audience, issuer, expiry, leeway, blacklist, tv gate, refresh-token rejection), the error mapper (every HTTP status + envelope shape), the AuthClient surface (login, refresh, logout, 401-refresh-retry, offline mode, 2FA response), and Principal construction from claims.
+Unit tests cover the validator end-to-end (signature, rotation, audience, issuer, expiry, leeway, blacklist, tv gate, refresh-token rejection), the error mapper (every HTTP status + envelope shape), the `AuthClient` surface (login, refresh, logout, 401-refresh-retry, offline mode, 2FA response), and `Principal` construction from claims.
+
+</details>
 
 [auth-server]: https://github.com/Vendidit/auth-server
