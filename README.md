@@ -1,5 +1,7 @@
 # vendidit/auth-server-php
 
+📚 **Full documentation**: [docs.auth.vendidit.com](https://docs.auth.vendidit.com/auth-server-php/overview/)
+
 Framework-agnostic PHP client for the [Vendidit auth-server][auth-server]. Validates user / service JWTs locally (no network hop per request), proxies stateful flows (login, refresh, SSO, 2FA, …) over HTTP, and exposes a typed `Principal` you can branch on.
 
 Use this when you need server-side PHP code (raw FPM, Slim, Symfony, CLI scripts) to authenticate against the Vendidit platform. If you're on Laravel, install [`vendidit/auth-server-laravel`](../auth-server-laravel) instead — it depends on this package and adds the Guard / middleware / Facade glue.
