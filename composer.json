@@ -1,10 +1,16 @@
 {
     "name": "vendidit/auth-server-php",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Framework-agnostic PHP client for the Vendidit auth-server. Validates JWTs locally and proxies stateful operations.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["auth", "jwt", "vendidit", "psr-18", "sso"],
+    "keywords": [
+        "auth",
+        "jwt",
+        "vendidit",
+        "psr-18",
+        "sso"
+    ],
     "require": {
         "php": ">=8.1",
         "ext-json": "*",
@@ -29,10 +35,14 @@
         "ext-redis": "Required for the bundled PhpRedisCache adapter."
     },
     "autoload": {
-        "psr-4": { "Vendidit\\AuthServer\\": "src/" }
+        "psr-4": {
+            "Vendidit\\AuthServer\\": "src/"
+        }
     },
     "autoload-dev": {
-        "psr-4": { "Vendidit\\AuthServer\\Tests\\": "tests/" }
+        "psr-4": {
+            "Vendidit\\AuthServer\\Tests\\": "tests/"
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
