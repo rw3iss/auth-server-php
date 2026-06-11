@@ -1,6 +1,6 @@
 {
     "name": "vendidit/auth-server-php",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "description": "Framework-agnostic PHP client for the Vendidit auth-server. Validates JWTs locally and proxies stateful operations.",
     "type": "library",
     "license": "MIT",

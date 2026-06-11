@@ -22,6 +22,7 @@ namespace Vendidit\AuthServer\Domain;
  *   permissions   → $permissions (string[])
  *   session_id    → $sessionId
  *   auth_provider → $authProvider
+ *   namespace     → $namespace (home user pool; null = default pool)
  *   imp_uid       → $impersonatorUserId
  *   imp_email     → $impersonatorEmail
  *   tv            → $tokenVersion
@@ -45,6 +46,7 @@ final class UserPrincipal extends Principal
         public readonly ?string $orgName,
         public readonly ?string $appId,
         public readonly ?string $appCode,
+        public readonly ?string $namespace,
         public readonly array $roles,
         public readonly array $permissions,
         public readonly ?string $sessionId,
@@ -80,6 +82,7 @@ final class UserPrincipal extends Principal
             orgName: $strOrNull($c->org_name ?? null),
             appId: $strOrNull($c->app_id ?? null),
             appCode: $strOrNull($c->app_code ?? null),
+            namespace: $strOrNull($c->namespace ?? null),
             roles: $roles,
             permissions: $perms,
             sessionId: $strOrNull($c->session_id ?? null),
