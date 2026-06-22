@@ -95,7 +95,7 @@ For the extended endpoint surface (password reset, SSO, 2FA, sessions, admin, m2
 | Sessions | `listSessions`, `terminateSession` |
 | Memberships | `myApps`, `myOrgs` |
 | SSO (PKCE always-on) | `startSso`, `completeSso`, `ssoProviders` |
-| Admin | `validateTokenRemote`, `lookupUsers`, `checkEmail`, `adminSetPassword`, `impersonate`, `hardDeleteUser`, `registerPermissions` |
+| Admin | `validateTokenRemote`, `lookupUsers`, `bulkImport`, `checkEmail`, `adminSetPassword`, `impersonate`, `hardDeleteUser`, `registerPermissions` |
 | M2M | `clientCredentialsGrant` |
 
 Every method maps to one row in `auth-server/internal/api/routes/routes.go`. The class is the mirror-image of TS's `Flows` in [`@vendidit/auth-server-ts`](../auth-server-ts).
@@ -114,7 +114,7 @@ VenAuthException                 (abstract base)
 ├─ UnauthorizedException         401 · (catch-all)
 ├─ ForbiddenException            403
 ├─ NotFoundException             404
-├─ ConflictException             409
+├─ ConflictException             409 · incl. serverCode `LEGACY_MIGRATION_CONFLICT`
 ├─ ValidationException           400
 ├─ RateLimitedException          429   (carries retryAfterSeconds, scope)
 ├─ ServerException               5xx

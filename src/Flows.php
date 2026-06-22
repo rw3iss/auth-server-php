@@ -255,6 +255,41 @@ final class Flows
         );
     }
 
+    /**
+     * Bulk-import users with pre-hashed passwords (system_admin only).
+     *
+     * Hashes are stored verbatim — bcrypt values verify on the normal login
+     * path immediately, so existing passwords keep working with no reset. The
+     * server upserts idempotently by (namespace, email) and returns a per-row
+     * status + the resulting uid, so the caller can backfill its own foreign
+     * key (e.g. a local users.ven_user_id). Max 500 rows per request.
+     *
+     * @param list<array<string,mixed>> $users Each row: {email, password_hash,
+     *        hash_algo?, first_name?, last_name?, namespace_tags?, metadata?}.
+     * @param array{app_code?:string,default_namespace?:string,update?:bool} $opts
+     * @return array<string,mixed> {created, updated, skipped, errored, rows[]}
+     */
+    public function bulkImport(array $users, array $opts = [], ?string $serviceToken = null): array
+    {
+        $access = $serviceToken ?? $this->requireAccessToken();
+        $body = ['users' => array_values($users)];
+        if (isset($opts['app_code'])) {
+            $body['app_code'] = $opts['app_code'];
+        }
+        if (isset($opts['default_namespace'])) {
+            $body['default_namespace'] = $opts['default_namespace'];
+        }
+        if (isset($opts['update'])) {
+            $body['update'] = (bool) $opts['update'];
+        }
+        return $this->client->transport->request(
+            method: 'POST',
+            path: '/admin/users/bulk-import',
+            body: $body,
+            accessToken: $access,
+        );
+    }
+
     public function checkEmail(string $email, ?string $serviceToken = null): bool
     {
         $access = $serviceToken ?? $this->requireAccessToken();
