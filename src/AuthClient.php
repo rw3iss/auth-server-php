@@ -353,6 +353,21 @@ final class AuthClient
      * Read-state convenience
      * ------------------------------------------------------------------ */
 
+    /**
+     * The current session's access token, or null when there isn't one.
+     *
+     * Convenience for host apps (esp. the SSO bridge) that need to forward
+     * the logged-in user's token to a sibling Vendidit API — e.g.
+     * `vendidit/auction-sdk-php`. Reads from the configured SessionStore;
+     * in pure bearer-token mode (no session) the token lives on the request,
+     * not here, so this returns null — read it from the guard/Authorization
+     * header in that case.
+     */
+    public function accessToken(): ?string
+    {
+        return $this->session->readAccessToken();
+    }
+
     public function isAuthenticated(): bool
     {
         if (!$this->config->enabled) {
