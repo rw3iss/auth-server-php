@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Contracts;
+namespace Rw3iss\AuthServer\Contracts;
 
 interface Clock
 {

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Tests\Unit;
+namespace Rw3iss\AuthServer\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Vendidit\AuthServer\Domain\ServicePrincipal;
-use Vendidit\AuthServer\Domain\UserPrincipal;
+use Rw3iss\AuthServer\Domain\ServicePrincipal;
+use Rw3iss\AuthServer\Domain\UserPrincipal;
 
 final class PrincipalTest extends TestCase
 {

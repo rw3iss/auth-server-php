@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Http;
+namespace Rw3iss\AuthServer\Http;
 
-use Vendidit\AuthServer\Contracts\Transport;
-use Vendidit\AuthServer\Exceptions\VenAuthException;
+use Rw3iss\AuthServer\Contracts\Transport;
+use Rw3iss\AuthServer\Exceptions\VenAuthException;
 
 /**
  * In-memory transport for tests. Pre-loaded with canned responses keyed

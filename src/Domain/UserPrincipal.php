@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Domain;
+namespace Rw3iss\AuthServer\Domain;
 
 /**
  * A user-shaped Principal. Built from a validated access-token's claims.

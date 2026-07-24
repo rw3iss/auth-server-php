@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Sessions;
+namespace Rw3iss\AuthServer\Sessions;
 
-use Vendidit\AuthServer\Contracts\SessionStore;
-use Vendidit\AuthServer\Domain\TokenPair;
+use Rw3iss\AuthServer\Contracts\SessionStore;
+use Rw3iss\AuthServer\Domain\TokenPair;
 
 /** Single-process session store for tests + CLI. */
 final class InMemorySessionStore implements SessionStore

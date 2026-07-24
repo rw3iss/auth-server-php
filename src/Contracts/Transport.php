@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Contracts;
+namespace Rw3iss\AuthServer\Contracts;
 
 /**
  * Thin port over PSR-18 + PSR-17. One method per auth-server endpoint.

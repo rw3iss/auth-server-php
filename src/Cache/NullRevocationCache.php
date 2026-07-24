@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Cache;
+namespace Rw3iss\AuthServer\Cache;
 
-use Vendidit\AuthServer\Contracts\RevocationCache;
+use Rw3iss\AuthServer\Contracts\RevocationCache;
 
 /**
  * No-op revocation cache. Use when Redis is unavailable or for environments

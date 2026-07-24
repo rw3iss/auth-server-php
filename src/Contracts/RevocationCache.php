@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Contracts;
+namespace Rw3iss\AuthServer\Contracts;
 
 /**
  * Slim hot-path cache port for revocation lookups.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Domain;
+namespace Rw3iss\AuthServer\Domain;
 
 /**
  * Discriminated union: a validated token resolves to a UserPrincipal or

@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer;
+namespace Rw3iss\AuthServer;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use Vendidit\AuthServer\Contracts\Clock;
-use Vendidit\AuthServer\Contracts\RevocationCache;
-use Vendidit\AuthServer\Contracts\SessionStore;
-use Vendidit\AuthServer\Contracts\TokenValidator;
-use Vendidit\AuthServer\Contracts\Transport;
-use Vendidit\AuthServer\Cache\NullRevocationCache;
-use Vendidit\AuthServer\Domain\AuthResponse;
-use Vendidit\AuthServer\Domain\Principal;
-use Vendidit\AuthServer\Domain\UserPrincipal;
-use Vendidit\AuthServer\Exceptions\OfflineModeException;
-use Vendidit\AuthServer\Exceptions\TokenExpiredException;
-use Vendidit\AuthServer\Exceptions\UnauthorizedException;
-use Vendidit\AuthServer\Exceptions\VenAuthException;
-use Vendidit\AuthServer\Sessions\InMemorySessionStore;
-use Vendidit\AuthServer\Tokens\JwtValidator;
-use Vendidit\AuthServer\Tokens\SystemClock;
+use Rw3iss\AuthServer\Contracts\Clock;
+use Rw3iss\AuthServer\Contracts\RevocationCache;
+use Rw3iss\AuthServer\Contracts\SessionStore;
+use Rw3iss\AuthServer\Contracts\TokenValidator;
+use Rw3iss\AuthServer\Contracts\Transport;
+use Rw3iss\AuthServer\Cache\NullRevocationCache;
+use Rw3iss\AuthServer\Domain\AuthResponse;
+use Rw3iss\AuthServer\Domain\Principal;
+use Rw3iss\AuthServer\Domain\UserPrincipal;
+use Rw3iss\AuthServer\Exceptions\OfflineModeException;
+use Rw3iss\AuthServer\Exceptions\TokenExpiredException;
+use Rw3iss\AuthServer\Exceptions\UnauthorizedException;
+use Rw3iss\AuthServer\Exceptions\VenAuthException;
+use Rw3iss\AuthServer\Sessions\InMemorySessionStore;
+use Rw3iss\AuthServer\Tokens\JwtValidator;
+use Rw3iss\AuthServer\Tokens\SystemClock;
 
 /**
  * Public facade for the auth-php package.
@@ -178,7 +178,7 @@ final class AuthClient
 
         try {
             $raw = $this->transport->request('POST', '/auth/login', $body);
-        } catch (\Vendidit\AuthServer\Exceptions\TwoFactorRequiredException $e) {
+        } catch (\Rw3iss\AuthServer\Exceptions\TwoFactorRequiredException $e) {
             // Bubble as a normal response so callers can prompt the user.
             // Server returned 401 with requires_2fa:true. We synthesize the
             // response from the exception's parsed body details.
@@ -357,8 +357,8 @@ final class AuthClient
      * The current session's access token, or null when there isn't one.
      *
      * Convenience for host apps (esp. the SSO bridge) that need to forward
-     * the logged-in user's token to a sibling Vendidit API — e.g.
-     * `vendidit/auction-sdk-php`. Reads from the configured SessionStore;
+     * the logged-in user's token to a sibling Rw3iss API — e.g.
+     * `rw3iss/auction-sdk-php`. Reads from the configured SessionStore;
      * in pure bearer-token mode (no session) the token lives on the request,
      * not here, so this returns null — read it from the guard/Authorization
      * header in that case.

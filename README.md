@@ -1,15 +1,15 @@
-# vendidit/auth-server-php
+# rw3iss/auth-server-php
 
-📚 **Full documentation**: [docs.auth.vendidit.com](https://docs.auth.vendidit.com/auth-server-php/overview/)
+📚 **Full documentation**: [auth-docs.rw3iss.com](https://auth-docs.rw3iss.com/auth-server-php/overview/)
 
-Framework-agnostic PHP client for the [Vendidit auth-server][auth-server]. Validates user / service JWTs locally (no network hop per request), proxies stateful flows (login, refresh, SSO, 2FA, …) over HTTP, and exposes a typed `Principal` you can branch on.
+Framework-agnostic PHP client for the [Rw3iss auth-server][auth-server]. Validates user / service JWTs locally (no network hop per request), proxies stateful flows (login, refresh, SSO, 2FA, …) over HTTP, and exposes a typed `Principal` you can branch on.
 
-Use this when you need server-side PHP code (raw FPM, Slim, Symfony, CLI scripts) to authenticate against the Vendidit platform. If you're on Laravel, install [`vendidit/auth-server-laravel`](../auth-server-laravel) instead — it depends on this package and adds the Guard / middleware / Facade glue.
+Use this when you need server-side PHP code (raw FPM, Slim, Symfony, CLI scripts) to authenticate against the Rw3iss platform. If you're on Laravel, install [`rw3iss/auth-server-laravel`](../auth-server-laravel) instead — it depends on this package and adds the Guard / middleware / Facade glue.
 
 ## Install
 
 ```bash
-composer require vendidit/auth-server-php guzzlehttp/guzzle http-interop/http-factory-guzzle
+composer require rw3iss/auth-server-php guzzlehttp/guzzle http-interop/http-factory-guzzle
 ```
 
 `guzzlehttp/guzzle` is the recommended PSR-18 client; any PSR-18 + PSR-17 combination works.
@@ -19,7 +19,7 @@ composer require vendidit/auth-server-php guzzlehttp/guzzle http-interop/http-fa
 Three values are mandatory:
 
 ```env
-AUTH_SERVER_URL=https://auth.vendidit.com
+AUTH_SERVER_URL=https://auth.rw3iss.com
 JWT_ACCESS_SECRET=<the same secret the auth-server has>
 AUTH_APP_CODE=your-app-code
 ```
@@ -29,8 +29,8 @@ AUTH_APP_CODE=your-app-code
 ```php
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
-use Vendidit\AuthServer\{AuthClient, Config};
-use Vendidit\AuthServer\Http\HttpTransport;
+use Rw3iss\AuthServer\{AuthClient, Config};
+use Rw3iss\AuthServer\Http\HttpTransport;
 
 $config = new Config(
     baseUrl:         getenv('AUTH_SERVER_URL'),
@@ -98,7 +98,7 @@ For the extended endpoint surface (password reset, SSO, 2FA, sessions, admin, m2
 | Admin | `validateTokenRemote`, `lookupUsers`, `bulkImport`, `checkEmail`, `adminSetPassword`, `impersonate`, `hardDeleteUser`, `registerPermissions` |
 | M2M | `clientCredentialsGrant` |
 
-Every method maps to one row in `auth-server/internal/api/routes/routes.go`. The class is the mirror-image of TS's `Flows` in [`@vendidit/auth-server-ts`](../auth-server-ts).
+Every method maps to one row in `auth-server/internal/api/routes/routes.go`. The class is the mirror-image of TS's `Flows` in [`@rw3iss/auth-server-ts`](../auth-server-ts).
 
 ### Typed exception hierarchy
 
@@ -127,7 +127,7 @@ VenAuthException                 (abstract base)
 <details>
 <summary><strong>Advanced configuration</strong></summary>
 
-`Vendidit\AuthServer\Config` is named-arg constructed. Every option:
+`Rw3iss\AuthServer\Config` is named-arg constructed. Every option:
 
 | Field | Default | Purpose |
 |---|---|---|
@@ -158,7 +158,7 @@ Set `jwtAccessSecretPrevious` to the OLD secret when rolling in a new one. The v
 
 ### Custom HTTP client
 
-`Vendidit\AuthServer\Contracts\Transport` is the port. The default is `HttpTransport` (PSR-18). For tests, use `Vendidit\AuthServer\Http\InMemoryTransport`:
+`Rw3iss\AuthServer\Contracts\Transport` is the port. The default is `HttpTransport` (PSR-18). For tests, use `Rw3iss\AuthServer\Http\InMemoryTransport`:
 
 ```php
 $transport = new InMemoryTransport();
@@ -168,7 +168,7 @@ $transport->onError('POST', '/auth/login', new InvalidCredentialsException());
 
 ### Custom revocation cache
 
-`Vendidit\AuthServer\Contracts\RevocationCache` is the hot-path port. Three shipped impls:
+`Rw3iss\AuthServer\Contracts\RevocationCache` is the hot-path port. Three shipped impls:
 
 - `NullRevocationCache` — disables the gate (relies on signature + exp only).
 - `InMemoryRevocationCache` — single-process tests.
@@ -178,7 +178,7 @@ For Redis specifically, wrap your Predis instance via a PSR-16 adapter (e.g. `sy
 
 ### Session storage
 
-`Vendidit\AuthServer\Contracts\SessionStore` is the per-request storage port. Shipped: `InMemorySessionStore` (default). Custom impls plug in cookie- or PHP-session-backed storage; the Laravel adapter provides one wired to Laravel's cookie jar.
+`Rw3iss\AuthServer\Contracts\SessionStore` is the per-request storage port. Shipped: `InMemorySessionStore` (default). Custom impls plug in cookie- or PHP-session-backed storage; the Laravel adapter provides one wired to Laravel's cookie jar.
 
 ### Service principals + m2m
 
@@ -206,7 +206,7 @@ src/
 └── Exceptions/             VenAuthException hierarchy (15 classes)
 ```
 
-The same layout mirrors [`@vendidit/auth-server-ts`](../auth-server-ts) — the two cores can be operated as "the same library in two languages." TS uses kebab-case folders for idiomatic conformity; the conceptual class names are identical.
+The same layout mirrors [`@rw3iss/auth-server-ts`](../auth-server-ts) — the two cores can be operated as "the same library in two languages." TS uses kebab-case folders for idiomatic conformity; the conceptual class names are identical.
 
 ### JWT validation pipeline
 
@@ -230,7 +230,7 @@ When `authenticatedRequest()` sees a 401 it attempts one refresh under the curre
 
 ### Error envelope
 
-Auth-server returns `{code, message, details?, request_id?}` for errors. `Vendidit\AuthServer\Http\ErrorMapper` translates (status, code) → typed exception. The message is for engineers; do not display verbatim to end users — use `getDetails()` for structured info.
+Auth-server returns `{code, message, details?, request_id?}` for errors. `Rw3iss\AuthServer\Http\ErrorMapper` translates (status, code) → typed exception. The message is for engineers; do not display verbatim to end users — use `getDetails()` for structured info.
 
 ### PKCE for SSO
 
@@ -238,7 +238,7 @@ Auth-server returns `{code, message, details?, request_id?}` for errors. `Vendid
 
 ### Symmetry with the TS package
 
-[`@vendidit/auth-server-ts`](../auth-server-ts) is the mirror-image core in TypeScript. Same conceptual classes (`AuthClient`, `Flows`, `JwtValidator`, `ErrorMapper`), same exception hierarchy, same port names. Use the TS README as the language-mirror reference.
+[`@rw3iss/auth-server-ts`](../auth-server-ts) is the mirror-image core in TypeScript. Same conceptual classes (`AuthClient`, `Flows`, `JwtValidator`, `ErrorMapper`), same exception hierarchy, same port names. Use the TS README as the language-mirror reference.
 
 </details>
 
@@ -254,4 +254,4 @@ Unit tests cover the validator end-to-end (signature, rotation, audience, issuer
 
 </details>
 
-[auth-server]: https://github.com/Vendidit/auth-server
+[auth-server]: https://github.com/rw3iss/auth-server

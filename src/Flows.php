@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer;
+namespace Rw3iss\AuthServer;
 
-use Vendidit\AuthServer\Domain\AuthResponse;
-use Vendidit\AuthServer\Exceptions\UnauthorizedException;
+use Rw3iss\AuthServer\Domain\AuthResponse;
+use Rw3iss\AuthServer\Exceptions\UnauthorizedException;
 
 /**
  * Aggregator of HTTP flows that don't belong on the AuthClient main

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Http;
+namespace Rw3iss\AuthServer\Http;
 
-use Vendidit\AuthServer\Exceptions\ConflictException;
-use Vendidit\AuthServer\Exceptions\ForbiddenException;
-use Vendidit\AuthServer\Exceptions\InvalidCredentialsException;
-use Vendidit\AuthServer\Exceptions\NotFoundException;
-use Vendidit\AuthServer\Exceptions\RateLimitedException;
-use Vendidit\AuthServer\Exceptions\ServerException;
-use Vendidit\AuthServer\Exceptions\TokenExpiredException;
-use Vendidit\AuthServer\Exceptions\TokenInvalidException;
-use Vendidit\AuthServer\Exceptions\TokenRevokedException;
-use Vendidit\AuthServer\Exceptions\TwoFactorRequiredException;
-use Vendidit\AuthServer\Exceptions\UnauthorizedException;
-use Vendidit\AuthServer\Exceptions\ValidationException;
-use Vendidit\AuthServer\Exceptions\VenAuthException;
+use Rw3iss\AuthServer\Exceptions\ConflictException;
+use Rw3iss\AuthServer\Exceptions\ForbiddenException;
+use Rw3iss\AuthServer\Exceptions\InvalidCredentialsException;
+use Rw3iss\AuthServer\Exceptions\NotFoundException;
+use Rw3iss\AuthServer\Exceptions\RateLimitedException;
+use Rw3iss\AuthServer\Exceptions\ServerException;
+use Rw3iss\AuthServer\Exceptions\TokenExpiredException;
+use Rw3iss\AuthServer\Exceptions\TokenInvalidException;
+use Rw3iss\AuthServer\Exceptions\TokenRevokedException;
+use Rw3iss\AuthServer\Exceptions\TwoFactorRequiredException;
+use Rw3iss\AuthServer\Exceptions\UnauthorizedException;
+use Rw3iss\AuthServer\Exceptions\ValidationException;
+use Rw3iss\AuthServer\Exceptions\VenAuthException;
 
 /**
  * Map (HTTP status, error envelope) → typed exception subclass.

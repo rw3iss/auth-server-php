@@ -1,13 +1,13 @@
 {
-    "name": "vendidit/auth-server-php",
+    "name": "rw3iss/auth-server-php",
     "version": "0.6.0",
-    "description": "Framework-agnostic PHP client for the Vendidit auth-server. Validates JWTs locally and proxies stateful operations.",
+    "description": "Framework-agnostic PHP client for the Rw3iss auth-server. Validates JWTs locally and proxies stateful operations.",
     "type": "library",
     "license": "MIT",
     "keywords": [
         "auth",
         "jwt",
-        "vendidit",
+        "rw3iss",
         "psr-18",
         "sso"
     ],
@@ -36,12 +36,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Vendidit\\AuthServer\\": "src/"
+            "Rw3iss\\AuthServer\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Vendidit\\AuthServer\\Tests\\": "tests/"
+            "Rw3iss\\AuthServer\\Tests\\": "tests/"
         }
     },
     "minimum-stability": "stable",

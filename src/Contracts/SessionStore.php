@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Contracts;
+namespace Rw3iss\AuthServer\Contracts;
 
-use Vendidit\AuthServer\Domain\TokenPair;
+use Rw3iss\AuthServer\Domain\TokenPair;
 
 /**
  * Storage for the current user's tokens + per-session CSRF / SSO state.

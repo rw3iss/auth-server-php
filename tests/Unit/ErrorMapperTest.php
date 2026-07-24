@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer\Tests\Unit;
+namespace Rw3iss\AuthServer\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Vendidit\AuthServer\Exceptions\ConflictException;
-use Vendidit\AuthServer\Exceptions\ForbiddenException;
-use Vendidit\AuthServer\Exceptions\InvalidCredentialsException;
-use Vendidit\AuthServer\Exceptions\NotFoundException;
-use Vendidit\AuthServer\Exceptions\RateLimitedException;
-use Vendidit\AuthServer\Exceptions\ServerException;
-use Vendidit\AuthServer\Exceptions\TokenExpiredException;
-use Vendidit\AuthServer\Exceptions\TokenRevokedException;
-use Vendidit\AuthServer\Exceptions\TwoFactorRequiredException;
-use Vendidit\AuthServer\Exceptions\UnauthorizedException;
-use Vendidit\AuthServer\Exceptions\ValidationException;
-use Vendidit\AuthServer\Http\ErrorMapper;
+use Rw3iss\AuthServer\Exceptions\ConflictException;
+use Rw3iss\AuthServer\Exceptions\ForbiddenException;
+use Rw3iss\AuthServer\Exceptions\InvalidCredentialsException;
+use Rw3iss\AuthServer\Exceptions\NotFoundException;
+use Rw3iss\AuthServer\Exceptions\RateLimitedException;
+use Rw3iss\AuthServer\Exceptions\ServerException;
+use Rw3iss\AuthServer\Exceptions\TokenExpiredException;
+use Rw3iss\AuthServer\Exceptions\TokenRevokedException;
+use Rw3iss\AuthServer\Exceptions\TwoFactorRequiredException;
+use Rw3iss\AuthServer\Exceptions\UnauthorizedException;
+use Rw3iss\AuthServer\Exceptions\ValidationException;
+use Rw3iss\AuthServer\Http\ErrorMapper;
 
 final class ErrorMapperTest extends TestCase
 {

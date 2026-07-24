@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Vendidit\AuthServer;
+namespace Rw3iss\AuthServer;
 
 /**
  * Typed, immutable configuration for AuthClient.
