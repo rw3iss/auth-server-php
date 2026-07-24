@@ -46,11 +46,11 @@ final class AuthClientTest extends TestCase
     {
         $transport = new InMemoryTransport();
         $transport->on('POST', '/auth/login', $this->loginResponseBody());
-        $client = $this->makeClient($transport, appCode: 'marketplace-buyer');
+        $client = $this->makeClient($transport, appCode: 'marketplace-app');
 
         $client->login('alice@example.com', 'pw');
 
-        $this->assertSame('marketplace-buyer', $transport->calls[0]['body']['app_code']);
+        $this->assertSame('marketplace-app', $transport->calls[0]['body']['app_code']);
     }
 
     public function test_login_invalid_credentials_propagates(): void
@@ -215,7 +215,7 @@ final class AuthClientTest extends TestCase
                 'expires_in' => 900,
                 'expires_at' => '2030-01-01T00:00:00Z',
             ],
-            'roles' => ['seller'],
+            'roles' => ['org_manager'],
             'permissions' => ['orders:create'],
         ];
     }
@@ -233,7 +233,7 @@ final class AuthClientTest extends TestCase
             'sub' => 'user-123',
             'uid' => 'user-123',
             'email' => 'alice@example.com',
-            'roles' => ['seller'],
+            'roles' => ['org_manager'],
             'permissions' => [],
             'token_type' => 'access',
             'tv' => 1,

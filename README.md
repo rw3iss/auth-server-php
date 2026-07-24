@@ -54,7 +54,7 @@ if ($principal === null || !$principal->isUser()) {
     http_response_code(401);
     exit;
 }
-// $principal->hasRole('seller'), $principal->hasPermission('orders:create'), etc.
+// $principal->hasRole('org_manager'), $principal->hasPermission('orders:create'), etc.
 
 // 2. Login (PHP-mediated server-rendered form).
 $resp = $client->login('alice@example.com', 'hunter2', ['rememberMe' => true]);

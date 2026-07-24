@@ -19,7 +19,7 @@ final class PrincipalTest extends TestCase
             'last_name' => 'B',
             'org_id' => 'o1',
             'app_code' => 'app-x',
-            'roles' => ['seller', 'org_admin'],
+            'roles' => ['org_manager', 'org_admin'],
             'permissions' => ['x:y'],
             'session_id' => 's1',
             'tv' => 7,
@@ -29,9 +29,9 @@ final class PrincipalTest extends TestCase
         $p = UserPrincipal::fromClaims($claims);
         $this->assertSame('u1', $p->id);
         $this->assertSame('a@b.test', $p->email);
-        $this->assertTrue($p->hasRole('seller'));
+        $this->assertTrue($p->hasRole('org_manager'));
         $this->assertTrue($p->hasAnyRole('foo', 'org_admin'));
-        $this->assertFalse($p->hasAllRoles('seller', 'system_admin'));
+        $this->assertFalse($p->hasAllRoles('org_manager', 'system_admin'));
         $this->assertTrue($p->hasPermission('x:y'));
         $this->assertSame(7, $p->tokenVersion);
         $this->assertSame('app-x', $p->appCode);

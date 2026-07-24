@@ -33,9 +33,9 @@ final class JwtValidatorTest extends TestCase
         $this->assertInstanceOf(UserPrincipal::class, $principal);
         $this->assertSame('user-123', $principal->id);
         $this->assertSame('alice@example.com', $principal->email);
-        $this->assertTrue($principal->hasRole('seller'));
+        $this->assertTrue($principal->hasRole('org_manager'));
         $this->assertTrue($principal->hasPermission('orders:create'));
-        $this->assertSame('marketplace-buyer', $principal->appCode);
+        $this->assertSame('marketplace-app', $principal->appCode);
         $this->assertSame('org-1', $principal->orgId);
         $this->assertSame(2, $principal->tokenVersion);
     }
@@ -285,11 +285,11 @@ final class JwtValidatorTest extends TestCase
             'email' => 'alice@example.com',
             'first_name' => 'Alice',
             'last_name' => 'Doe',
-            'roles' => ['seller'],
+            'roles' => ['org_manager'],
             'permissions' => ['orders:create'],
             'token_type' => 'access',
             'app_id' => 'app-1',
-            'app_code' => 'marketplace-buyer',
+            'app_code' => 'marketplace-app',
             'org_id' => 'org-1',
             'org_slug' => 'acme',
             'tv' => 2,
