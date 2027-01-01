@@ -66,7 +66,7 @@ final class AuthClientTest extends TestCase
     public function test_refresh_writes_new_tokens(): void
     {
         $transport = new InMemoryTransport();
-        $transport->on('POST', '/auth/refresh', $this->loginResponseBody(access: 'NEW_ACCESS', refresh: 'NEW_REFRESH'));
+        $transport->on('POST', '/auth/refresh', $this->loginResponseBody(access: 'NEW_ACCESS', refresh: 'NEW_REFRESH')['tokens']);
 
         $client = $this->makeClient($transport);
         $client->session->writeTokens(new \Rw3iss\AuthServer\Domain\TokenPair('OLD', 'OLD_REFRESH', 'Bearer', 900, '2030-01-01T00:00:00Z'));
@@ -104,7 +104,7 @@ final class AuthClientTest extends TestCase
     {
         $transport = new InMemoryTransport();
         $transport->onError('GET', '/protected', new TokenExpiredException('expired'));
-        $transport->on('POST', '/auth/refresh', $this->loginResponseBody(access: 'NEW_ACCESS'));
+        $transport->on('POST', '/auth/refresh', $this->loginResponseBody(access: 'NEW_ACCESS')['tokens']);
         $transport->on('GET', '/protected', ['ok' => true]);
 
         $client = $this->makeClient($transport);

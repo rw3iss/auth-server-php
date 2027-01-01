@@ -216,8 +216,10 @@ final class AuthClient
             $body['app_code'] = (string) $opts['appCode'];
         }
 
+        // /auth/refresh answers with the bare token pair, unlike /auth/login,
+        // which nests it under `tokens`. Callers get one shape.
         $raw = $this->transport->request('POST', '/auth/refresh', $body);
-        $response = AuthResponse::fromArray($raw);
+        $response = AuthResponse::fromArray(isset($raw['access_token']) ? ['tokens' => $raw] : $raw);
         if ($response->tokens !== null) {
             $this->session->writeTokens($response->tokens);
         }
