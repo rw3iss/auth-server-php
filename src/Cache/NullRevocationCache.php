@@ -9,17 +9,12 @@ use Rw3iss\AuthServer\Contracts\RevocationCache;
 /**
  * No-op revocation cache. Use when Redis is unavailable or for environments
  * that prefer to skip the revocation check entirely. Matches the Go server's
- * NoOpTokenCache behaviour.
+ * NoOpTokenCache behavior.
  */
 final class NullRevocationCache implements RevocationCache
 {
-    public function exists(string $key): bool
+    public function getMultiple(array $keys): array
     {
-        return false;
-    }
-
-    public function get(string $key): ?string
-    {
-        return null;
+        return array_fill_keys($keys, null);
     }
 }

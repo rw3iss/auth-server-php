@@ -20,9 +20,11 @@ Three values are mandatory:
 
 ```env
 AUTH_SERVER_URL=https://auth.rw3iss.com
-JWT_ACCESS_SECRET=<the same secret the auth-server has>
+AUTH_JWKS_URL=https://auth.rw3iss.com/.well-known/jwks.json
 AUTH_APP_CODE=your-app-code
 ```
+
+An auth-server that still signs with HS256 publishes no access-token key. Set `jwtAccessSecret` for it instead; see [Signing keys](#signing-keys).
 
 ## Use
 
@@ -31,11 +33,12 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use Rw3iss\AuthServer\{AuthClient, Config};
 use Rw3iss\AuthServer\Http\HttpTransport;
+use Rw3iss\AuthServer\Keys\KeySourceFactory;
 
 $config = new Config(
-    baseUrl:         getenv('AUTH_SERVER_URL'),
-    appCode:         getenv('AUTH_APP_CODE'),
-    jwtAccessSecret: getenv('JWT_ACCESS_SECRET'),
+    baseUrl: getenv('AUTH_SERVER_URL'),
+    appCode: getenv('AUTH_APP_CODE'),
+    jwksUrl: getenv('AUTH_JWKS_URL'),
 );
 
 $factory = new HttpFactory();
@@ -46,7 +49,9 @@ $transport = new HttpTransport(
     streamFactory: $factory,
 );
 
-$client = AuthClient::build($config, $transport);
+// $cache is any PSR-16 cache. Without one, every request fetches the keys.
+$keys = KeySourceFactory::fromConfig($config, new Client(['timeout' => 3]), $factory, $cache);
+$client = AuthClient::build($config, $transport, keys: $keys);
 
 // 1. Verify a Bearer header on an incoming request — no network call.
 $principal = $client->validateBearer($_SERVER['HTTP_AUTHORIZATION'] ?? null);
@@ -135,12 +140,15 @@ VenAuthException                 (abstract base)
 | `apiPrefix` | `/api/v1` | Matches `API_PREFIX` on the server. |
 | `appCode` | `null` | Sent as `app_code` on login/register; also forwarded as `X-App-Code`. |
 | `httpTimeoutSeconds` | `10` | Per-request timeout. |
-| `jwtAccessSecret` | `null` (required) | Shared HS256 secret. |
+| `jwksUrl` | `null` | `{auth-server}/.well-known/jwks.json` (root, not under `apiPrefix`). Needs `KeySourceFactory`. |
+| `jwks` | `null` | The JWKS document itself, decoded. Used before `jwksUrl`. |
+| `jwksCacheTtlSeconds` | `600` | How long the fetched keys are used before a refetch. |
+| `jwtAccessSecret` | `null` | Shared HS256 secret. Only for an auth-server that signs with HS256. |
 | `jwtAccessSecretPrevious` | `null` | Rotation slot. See "Secret rotation". |
 | `jwtIssuer` | `ven-auth` | Matches `JWT_ISSUER`. |
 | `jwtAudience` | `ven-platform` | Matches `JWT_AUDIENCE`. |
 | `jwtLeewaySeconds` | `30` | Mirrors the Go server's parser leeway. |
-| `checkRevocation` | `true` | Look up `auth:blacklist:{jti}`. |
+| `checkRevocation` | `true` | Look up `auth:blacklist:{jti}` (one token) and `auth:revoked_sid:{sid}` (one sign-in). |
 | `checkTokenVersion` | `true` | Look up `auth:user_tv:{user_id}` for logout-all propagation. |
 | `meCacheTtlSeconds` | `30` | Per-user `/auth/me` cache TTL (consumers may use). |
 | `sessionMode` | `bearer` | `bearer` or `cookie`. |
@@ -152,7 +160,21 @@ VenAuthException                 (abstract base)
 | `ssoPkceEnabled` | `true` | Always-on PKCE for defense-in-depth. |
 | `enabled` | `true` | Master switch; `false` makes flow methods throw `OfflineModeException`. |
 
-### Secret rotation
+### Signing keys
+
+At least one key source is required. The algorithm in the token selects the source, and each algorithm works only when its source is set:
+
+| Token `alg` | Verified with | Refused when |
+|---|---|---|
+| `ES256` | The public key with the token's `kid`, from `jwks` or `jwksUrl` | No key source, or the `kid` is unknown after a refetch |
+| `HS256` | `jwtAccessSecret`, then `jwtAccessSecretPrevious` | No secret is set |
+| anything else | — | Always |
+
+`RemoteKeySource` refetches when its copy is older than `jwksCacheTtlSeconds` or a token names an unknown `kid`, at most once in 30 seconds. If the refetch fails, it keeps the old keys. With no keys at all, tokens are refused.
+
+**Change from HS256 to ES256:** set both `jwksUrl` and `jwtAccessSecret`, switch the auth-server to `JWT_SIGNING_METHOD=ES256`, wait until the last HS256 token has expired, then **remove `jwtAccessSecret`**. Until it is removed, whoever holds the secret can mint tokens this app accepts.
+
+### Secret rotation (HS256)
 
 Set `jwtAccessSecretPrevious` to the OLD secret when rolling in a new one. The validator tries the active secret first and falls back to the previous one **only on signature mismatch** — never on exp/aud/iss/parse errors. Matches `auth-server/internal/auth/jwt/service.go:parseWithRotation`. Clear the previous slot once the max-token-lifetime (7d, or 30d with `remember_me`) has elapsed.
 
@@ -168,13 +190,14 @@ $transport->onError('POST', '/auth/login', new InvalidCredentialsException());
 
 ### Custom revocation cache
 
-`Rw3iss\AuthServer\Contracts\RevocationCache` is the hot-path port. Three shipped impls:
+`Rw3iss\AuthServer\Contracts\RevocationCache` is the hot-path port. Shipped implementations:
 
 - `NullRevocationCache` — disables the gate (relies on signature + exp only).
 - `InMemoryRevocationCache` — single-process tests.
-- `PsrSimpleCacheRevocationCache` — wraps any PSR-16 cache (Symfony, Laravel Cache, etc.).
+- `RedisRevocationCache` — takes a phpredis or Predis client. Use this for Redis.
+- `PsrSimpleCacheRevocationCache` — wraps a PSR-16 cache that reads raw Redis keys. `symfony/cache` does not qualify: it refuses `:` in a key and serializes values.
 
-For Redis specifically, wrap your Predis instance via a PSR-16 adapter (e.g. `symfony/cache` `Psr16Cache`) and pass it in. The keys read are owned by the Go server — `auth:blacklist:{jti}` and `auth:user_tv:{user_id}`.
+The port has one method, `getMultiple(array $keys)`, and the validator calls it once per token. The Go server owns the keys: `auth:blacklist:{jti}`, `auth:revoked_sid:{sid}` and `auth:user_tv:{user_id}`. The client must use the auth-server's Redis and database number, with no key prefix and no serializer.
 
 ### Session storage
 
@@ -200,8 +223,9 @@ src/
 ├── Contracts/              Port interfaces (Transport, RevocationCache, ...)
 ├── Domain/                 Principals + DTOs
 ├── Http/                   HttpTransport (PSR-18), InMemoryTransport, ErrorMapper
+├── Keys/                   JWKS key sources (static, remote, chain) + factory
 ├── Tokens/                 JwtValidator, SystemClock, FixedClock
-├── Cache/                  NullRevocationCache, InMemoryRevocationCache, Psr16
+├── Cache/                  NullRevocationCache, InMemoryRevocationCache, Redis, PSR-16
 ├── Sessions/               InMemorySessionStore
 └── Exceptions/             VenAuthException hierarchy (15 classes)
 ```
@@ -212,17 +236,17 @@ The same layout mirrors [`@rw3iss/auth-server-ts`](../auth-server-ts) — the tw
 
 ```
 extract Bearer  ─► JwtValidator
-                   ├─ firebase/php-jwt HS256 decode
-                   │   on signature-mismatch + previous-slot set → retry once
+                   ├─ ES256 → public key by kid
+                   │  HS256 → shared secret (previous slot on signature mismatch)
                    ├─ assert audience (== JWT_AUDIENCE)
                    ├─ assert issuer (== JWT_ISSUER)
                    ├─ reject token_type == 'refresh'
-                   ├─ (optional) blacklist check on jti
-                   ├─ (optional) user_tv gate (claim.tv < current → revoked)
+                   ├─ (optional) revocation, one cache call:
+                   │    jti blacklisted · sid ended · claim.tv < user_tv
                    └─ build UserPrincipal or ServicePrincipal
 ```
 
-Cache lookups fail-open: a Redis outage logs the error and lets the token through on signature alone, matching the Go server's `NoOpTokenCache` behaviour.
+Cache lookups fail-open: a Redis outage logs the error and lets the token through on signature alone, as the Go server does. Key lookups fail closed.
 
 ### Refresh flow
 
@@ -250,7 +274,7 @@ composer install
 vendor/bin/phpunit
 ```
 
-Unit tests cover the validator end-to-end (signature, rotation, audience, issuer, expiry, leeway, blacklist, tv gate, refresh-token rejection), the error mapper (every HTTP status + envelope shape), the `AuthClient` surface (login, refresh, logout, 401-refresh-retry, offline mode, 2FA response), and `Principal` construction from claims.
+Unit tests cover the validator end-to-end (signature, rotation, audience, issuer, expiry, leeway, blacklist, ended sign-in, tv gate, one bulk lookup, ES256 keys, algorithm confusion, JWKS caching, refresh-token rejection), the error mapper (every HTTP status + envelope shape), the `AuthClient` surface (login, refresh, logout, 401-refresh-retry, offline mode, 2FA response), and `Principal` construction from claims.
 
 </details>
 

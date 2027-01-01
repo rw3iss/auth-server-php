@@ -7,6 +7,7 @@ namespace Rw3iss\AuthServer;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Rw3iss\AuthServer\Contracts\Clock;
+use Rw3iss\AuthServer\Contracts\PublicKeySource;
 use Rw3iss\AuthServer\Contracts\RevocationCache;
 use Rw3iss\AuthServer\Contracts\SessionStore;
 use Rw3iss\AuthServer\Contracts\TokenValidator;
@@ -19,6 +20,7 @@ use Rw3iss\AuthServer\Exceptions\OfflineModeException;
 use Rw3iss\AuthServer\Exceptions\TokenExpiredException;
 use Rw3iss\AuthServer\Exceptions\UnauthorizedException;
 use Rw3iss\AuthServer\Exceptions\VenAuthException;
+use Rw3iss\AuthServer\Keys\StaticKeySource;
 use Rw3iss\AuthServer\Sessions\InMemorySessionStore;
 use Rw3iss\AuthServer\Tokens\JwtValidator;
 use Rw3iss\AuthServer\Tokens\SystemClock;
@@ -57,7 +59,8 @@ final class AuthClient
     /**
      * Convenience builder for use cases that don't want to manually compose
      * ports. The caller still passes a concrete Transport (PSR-18 is a hard
-     * dep there). Clock + SessionStore default to in-memory.
+     * dep there). Clock + SessionStore default to in-memory. `Config::jwksUrl`
+     * needs an HTTP client, so pass `keys` from KeySourceFactory with it.
      */
     public static function build(
         Config $config,
@@ -66,9 +69,17 @@ final class AuthClient
         ?SessionStore $session = null,
         ?Clock $clock = null,
         ?LoggerInterface $logger = null,
+        ?PublicKeySource $keys = null,
     ): self {
-        if ($config->jwtAccessSecret === null || $config->jwtAccessSecret === '') {
-            throw new \InvalidArgumentException('AuthClient::build requires Config::jwtAccessSecret to be set');
+        if (!$config->hasKeySource() && $keys === null) {
+            throw new \InvalidArgumentException(
+                'AuthClient::build requires a key source: Config::jwksUrl, Config::jwks or Config::jwtAccessSecret',
+            );
+        }
+        if (($config->jwksUrl ?? '') !== '' && $keys === null) {
+            throw new \InvalidArgumentException(
+                'AuthClient::build cannot fetch Config::jwksUrl itself: pass keys: KeySourceFactory::fromConfig(...)',
+            );
         }
         $validator = new JwtValidator(
             accessSecret: $config->jwtAccessSecret,
@@ -79,6 +90,8 @@ final class AuthClient
             cache: $revocationCache ?? new NullRevocationCache(),
             checkRevocation: $config->checkRevocation,
             checkTokenVersion: $config->checkTokenVersion,
+            keys: $keys ?? ($config->jwks !== null ? new StaticKeySource($config->jwks) : null),
+            logger: $logger ?? new NullLogger(),
         );
         return new self(
             config: $config,

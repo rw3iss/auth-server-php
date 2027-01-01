@@ -14,14 +14,13 @@ final class InMemoryRevocationCache implements RevocationCache
     /** @var array<string,string> */
     private array $data = [];
 
-    public function exists(string $key): bool
+    public function getMultiple(array $keys): array
     {
-        return array_key_exists($key, $this->data);
-    }
-
-    public function get(string $key): ?string
-    {
-        return $this->data[$key] ?? null;
+        $out = [];
+        foreach ($keys as $key) {
+            $out[$key] = $this->data[$key] ?? null;
+        }
+        return $out;
     }
 
     public function set(string $key, string $value): void

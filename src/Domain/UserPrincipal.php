@@ -21,6 +21,7 @@ namespace Rw3iss\AuthServer\Domain;
  *   roles         → $roles (string[])
  *   permissions   → $permissions (string[])
  *   session_id    → $sessionId
+ *   sid           → $signInId (same value through every token renewal)
  *   auth_provider → $authProvider
  *   namespace     → $namespace (home user pool; null = default pool)
  *   imp_uid       → $impersonatorUserId
@@ -54,6 +55,7 @@ final class UserPrincipal extends Principal
         public readonly ?string $impersonatorUserId,
         public readonly ?string $impersonatorEmail,
         public readonly int $tokenVersion,
+        public readonly ?string $signInId = null,
     ) {
         parent::__construct('user', $id, $jti, $expiresAt);
     }
@@ -90,6 +92,7 @@ final class UserPrincipal extends Principal
             impersonatorUserId: $strOrNull($c->imp_uid ?? null),
             impersonatorEmail: $strOrNull($c->imp_email ?? null),
             tokenVersion: isset($c->tv) ? (int) $c->tv : 0,
+            signInId: $strOrNull($c->sid ?? null),
         );
     }
 

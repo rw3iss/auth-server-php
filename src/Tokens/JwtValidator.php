@@ -9,6 +9,9 @@ use Firebase\JWT\ExpiredException;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Firebase\JWT\SignatureInvalidException;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
+use Rw3iss\AuthServer\Contracts\PublicKeySource;
 use Rw3iss\AuthServer\Contracts\RevocationCache;
 use Rw3iss\AuthServer\Contracts\TokenValidator;
 use Rw3iss\AuthServer\Defaults;
@@ -20,37 +23,27 @@ use Rw3iss\AuthServer\Exceptions\TokenInvalidException;
 use Rw3iss\AuthServer\Exceptions\TokenRevokedException;
 
 /**
- * Local HS256 access-token validator.
+ * Local access-token validator. Mirrors auth-server's ValidateAccessToken:
  *
- * Validation order (mirroring auth-server/internal/auth/jwt/service.go
- * ValidateAccessToken):
+ *   1. Signature, by the algorithm in the header:
+ *      - ES256 → the public key with the token's `kid` (PublicKeySource).
+ *      - HS256 → the shared secret, then the previous one on a signature
+ *        mismatch only. Accepted only when a secret is configured.
+ *      No usable key means the token is refused.
+ *   2. Expiry, audience and issuer.
+ *   3. Refresh tokens are refused; they never authenticate a request.
+ *   4. Revocation, in one cache call (when a RevocationCache is wired): the
+ *      token (jti), its sign-in (sid) and the user's token-version (tv).
+ *      Accepts the token when the cache is unreachable.
+ *   5. ServicePrincipal or UserPrincipal, by `token_type`.
  *
- *   1. Decode JWT with active secret.
- *      - On SignatureInvalid + previous-slot configured, retry once with
- *        previous secret. Any other failure is final (parity with
- *        parseWithRotation, jwt/service.go ~190).
- *      - Audience + issuer enforced via firebase/php-jwt.
- *
- *   2. Reject refresh tokens — they MUST NOT authenticate requests
- *      (auth-server-client TokenValidatorService:58-60).
- *
- *   3. Optional revocation gate (when a RevocationCache is wired):
- *      - jti blacklist → TokenRevokedException
- *      - per-user token-version (tv) < current → TokenRevokedException
- *      Both fail-open on backend errors (matches Go server NoOpTokenCache).
- *
- *   4. Build typed Principal:
- *      - token_type === 'service' → ServicePrincipal
- *      - else → UserPrincipal
- *
- * Note: firebase/php-jwt's audience/issuer enforcement requires the claims
- * to be present on the token. The Go server always emits both via the
- * jwt.RegisteredClaims embed in TokenClaims (claims.go line 11).
+ * Configure both key kinds only while the auth-server changes over to ES256.
+ * As long as the secret stays configured, whoever holds it can mint tokens.
  */
 final class JwtValidator implements TokenValidator
 {
     public function __construct(
-        private readonly string $accessSecret,
+        private readonly string $accessSecret = '',
         private readonly ?string $accessSecretPrevious = null,
         private readonly string $issuer = Defaults::JWT_ISSUER,
         private readonly string $audience = Defaults::JWT_AUDIENCE,
@@ -58,9 +51,11 @@ final class JwtValidator implements TokenValidator
         private readonly ?RevocationCache $cache = null,
         private readonly bool $checkRevocation = true,
         private readonly bool $checkTokenVersion = true,
+        private readonly ?PublicKeySource $keys = null,
+        private readonly LoggerInterface $logger = new NullLogger(),
     ) {
-        if ($accessSecret === '') {
-            throw new \InvalidArgumentException('JwtValidator: access secret must not be empty');
+        if ($accessSecret === '' && $keys === null) {
+            throw new \InvalidArgumentException('JwtValidator: needs public keys, an access secret, or both');
         }
     }
 
@@ -92,25 +87,65 @@ final class JwtValidator implements TokenValidator
     }
 
     /**
-     * Decode the token with previous-slot rotation. Mirrors
-     * parseWithRotation in auth-server's jwt/service.go: signature-mismatch
-     * is the ONLY error that justifies a previous-secret retry.
+     * Verify the signature with the key the token's algorithm belongs to.
+     *
+     * The algorithm in the header is the sender's claim, so it only selects
+     * between our own key sets: ES256 reaches public keys alone and HS256 the
+     * shared secret alone. A public key can therefore never be used as an HMAC
+     * secret.
      */
     private function decode(string $jwt): object
     {
+        $header = $this->header($jwt);
+        $alg = $header['alg'] ?? null;
+
+        if ($alg === Defaults::JWT_ALGORITHM_PUBLIC && $this->keys !== null) {
+            $kid = $header['kid'] ?? null;
+            $key = is_string($kid) && $kid !== '' ? $this->keys->find($kid) : null;
+            if ($key === null) {
+                throw new TokenInvalidException('unknown signing key');
+            }
+            return $this->verify($jwt, $key);
+        }
+        if ($alg === Defaults::JWT_ALGORITHM && $this->accessSecret !== '') {
+            return $this->decodeWithSecret($jwt);
+        }
+        throw new TokenInvalidException('signing algorithm not accepted');
+    }
+
+    /** @return array<mixed> */
+    private function header(string $jwt): array
+    {
+        $header = json_decode((string) base64_decode(strtr(explode('.', $jwt, 2)[0], '-_', '+/'), true), true);
+        if (!is_array($header)) {
+            throw new TokenInvalidException('malformed token');
+        }
+        return $header;
+    }
+
+    /**
+     * Previous-slot rotation. Mirrors parseWithRotation in auth-server's
+     * jwt/service.go: signature-mismatch is the ONLY error that justifies a
+     * previous-secret retry.
+     */
+    private function decodeWithSecret(string $jwt): object
+    {
         try {
-            return JWT::decode($jwt, new Key($this->accessSecret, Defaults::JWT_ALGORITHM));
+            return $this->verify($jwt, new Key($this->accessSecret, Defaults::JWT_ALGORITHM));
+        } catch (TokenInvalidException $e) {
+            if (!$e->getPrevious() instanceof SignatureInvalidException || ($this->accessSecretPrevious ?? '') === '') {
+                throw $e;
+            }
+            return $this->verify($jwt, new Key($this->accessSecretPrevious, Defaults::JWT_ALGORITHM));
+        }
+    }
+
+    private function verify(string $jwt, Key $key): object
+    {
+        try {
+            return JWT::decode($jwt, $key);
         } catch (SignatureInvalidException $e) {
-            if ($this->accessSecretPrevious === null || $this->accessSecretPrevious === '') {
-                throw new TokenInvalidException('signature invalid', $e);
-            }
-            try {
-                return JWT::decode($jwt, new Key($this->accessSecretPrevious, Defaults::JWT_ALGORITHM));
-            } catch (ExpiredException $e2) {
-                throw new TokenExpiredException('token expired', $e2);
-            } catch (\Throwable $e2) {
-                throw new TokenInvalidException('signature invalid (previous slot)', $e2);
-            }
+            throw new TokenInvalidException('signature invalid', $e);
         } catch (ExpiredException $e) {
             throw new TokenExpiredException('token expired', $e);
         } catch (BeforeValidException $e) {
@@ -153,42 +188,44 @@ final class JwtValidator implements TokenValidator
         }
     }
 
+    /**
+     * Every revocation key of this token, read in one call.
+     *
+     * Fails open: a cache outage must not sign everybody out.
+     */
     private function assertNotRevoked(object $claims): void
     {
-        if ($this->cache === null) {
+        $text = static fn (string $claim): string => isset($claims->{$claim}) && is_scalar($claims->{$claim})
+            ? (string) $claims->{$claim} : '';
+        $jti = $text('jti');
+        $sid = $text('sid');
+        $uid = $text('uid') !== '' ? $text('uid') : $text('sub');
+        $isService = $text('token_type') === Defaults::TOKEN_TYPE_SERVICE;
+
+        $blacklistKey = $this->checkRevocation && $jti !== '' ? Defaults::CACHE_KEY_BLACKLIST . $jti : null;
+        // Tokens issued before the claim existed carry no sid.
+        $signInKey = $this->checkRevocation && $sid !== '' ? Defaults::CACHE_KEY_REVOKED_SID . $sid : null;
+        $versionKey = $this->checkTokenVersion && !$isService && $uid !== '' ? Defaults::CACHE_KEY_USER_TV . $uid : null;
+
+        $keys = array_values(array_filter([$blacklistKey, $signInKey, $versionKey], static fn (?string $k): bool => $k !== null));
+        if ($this->cache === null || $keys === []) {
             return;
         }
-        // jti blacklist (per-token revocation)
-        if ($this->checkRevocation) {
-            $jti = isset($claims->jti) ? (string) $claims->jti : '';
-            if ($jti !== '') {
-                try {
-                    if ($this->cache->exists(Defaults::CACHE_KEY_BLACKLIST . $jti)) {
-                        throw new TokenRevokedException('jti blacklisted');
-                    }
-                } catch (TokenRevokedException $e) {
-                    throw $e;
-                } catch (\Throwable) {
-                    // Fail-open on backend errors.
-                }
-            }
+        try {
+            $found = $this->cache->getMultiple($keys);
+        } catch (\Throwable $e) {
+            $this->logger->warning('auth: revocation lookup failed (token accepted)', ['error' => $e->getMessage()]);
+            return;
         }
-        // Token version (per-user immediate revoke via LogoutAll / role change)
-        if ($this->checkTokenVersion) {
-            $uid = (string) ($claims->uid ?? $claims->sub ?? '');
-            $tv = isset($claims->tv) ? (int) $claims->tv : 0;
-            if ($uid !== '') {
-                try {
-                    $current = $this->cache->get(Defaults::CACHE_KEY_USER_TV . $uid);
-                    if ($current !== null && (int) $current > $tv) {
-                        throw new TokenRevokedException('token_version superseded');
-                    }
-                } catch (TokenRevokedException $e) {
-                    throw $e;
-                } catch (\Throwable) {
-                    // Fail-open on backend errors.
-                }
-            }
+
+        if ($blacklistKey !== null && ($found[$blacklistKey] ?? null) !== null) {
+            throw new TokenRevokedException('jti blacklisted');
+        }
+        if ($signInKey !== null && ($found[$signInKey] ?? null) !== null) {
+            throw new TokenRevokedException('sign-in ended');
+        }
+        if ($versionKey !== null && (int) ($found[$versionKey] ?? 0) > (int) ($claims->tv ?? 0)) {
+            throw new TokenRevokedException('token_version superseded');
         }
     }
 }

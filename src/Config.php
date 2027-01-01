@@ -43,6 +43,12 @@ final class Config
 
         // Observability / dev
         public readonly bool $enabled = true,
+
+        // Public-key (ES256) validation. Set a URL, a document, or both.
+        public readonly ?string $jwksUrl = null,
+        /** @var array<mixed>|null Decoded JWKS document. */
+        public readonly ?array $jwks = null,
+        public readonly int $jwksCacheTtlSeconds = Defaults::JWKS_CACHE_TTL_SECONDS,
     ) {
     }
 
@@ -50,6 +56,12 @@ final class Config
     public function apiUrl(): string
     {
         return rtrim($this->baseUrl, '/') . '/' . ltrim($this->apiPrefix, '/');
+    }
+
+    /** Whether any key that can verify an access token is configured. */
+    public function hasKeySource(): bool
+    {
+        return ($this->jwtAccessSecret ?? '') !== '' || ($this->jwksUrl ?? '') !== '' || $this->jwks !== null;
     }
 
     /** Build full endpoint URL. */
