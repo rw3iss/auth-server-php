@@ -360,7 +360,7 @@ final class AuthClient
      *
      * Convenience for host apps (esp. the SSO bridge) that need to forward
      * the logged-in user's token to a sibling Rw3iss API — e.g.
-     * `rw3iss/auction-sdk-php`. Reads from the configured SessionStore;
+     * your orders API client. Reads from the configured SessionStore;
      * in pure bearer-token mode (no session) the token lives on the request,
      * not here, so this returns null — read it from the guard/Authorization
      * header in that case.
